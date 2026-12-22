@@ -24,6 +24,11 @@ Garmin không làm tiếng Việt cho Fenix 3 HR bản quốc tế. Dự án nà
 
 Kết quả trên lấy từ mô phỏng mã máy của đồng hồ ở cả 5 cỡ chữ, chưa thử bằng thông báo thật.
 
+## Vì sao dùng chỗ của tiếng Hy Lạp
+Firmware có số ngôn ngữ cố định, nên tiếng Việt phải thay chỗ một ngôn ngữ có sẵn.
+- Tiếng Hy Lạp có bảng chữ riêng, không ngôn ngữ nào khác dùng chung, nên thay nó không làm hỏng bảng chữ của tiếng khác.
+- Ô tên trong menu đủ chỗ cho "Tiếng Việt".
+
 ## Đọc trước khi cài
 - **Chỉ dùng cho Fenix 3 HR bản quốc tế, mã máy 006-B2413-00, đang chạy firmware 5.60.** Không dùng cho Fenix 3 thường, Tactix, Quatix hay bản châu Á. Công cụ tự kiểm và dừng nếu khác.
 - **Đây là firmware đã sửa, bạn tự chịu rủi ro.** Tới nay mới cài trên một chiếc đồng hồ. Cài hỏng có thể làm đồng hồ không dùng được nữa, và có thể mất bảo hành.
