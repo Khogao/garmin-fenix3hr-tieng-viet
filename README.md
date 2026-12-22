@@ -26,25 +26,26 @@ Garmin không làm tiếng Việt cho Fenix 3 HR bản quốc tế. Dự án nà
 ## Cài
 Cần máy Windows, Python 3 và hai thư viện: `pip install pillow capstone`.
 
-1. **Dựng firmware.** Repo không chứa firmware của Garmin. Lệnh dưới tải bản gốc 5.60 từ máy chủ Garmin, kiểm đúng tệp, rồi thêm tiếng Việt. Chạy trong Git Bash:
+1. **Tải firmware gốc 5.60** từ máy chủ Garmin: [fenix3HR_560.rgn](http://download.garmin.com/software/fenix3HR_560.rgn) (2 MB). Đặt tệp vào thư mục `goc`. Repo không chứa firmware của Garmin.
+2. **Dựng firmware tiếng Việt.** Công cụ kiểm đúng tệp gốc rồi mới dựng; nếu trong `goc` chưa có tệp thì công cụ tự tải từ link trên. Chạy trong Git Bash:
    ```sh
    cd tools
    sh dung_firmware.sh
    cd ..
    ```
-2. **Trên đồng hồ, chọn ngôn ngữ English**, rồi cắm vào máy tính. Bỏ bước này thì tên các môn tập có thể bị kẹt ở ngôn ngữ cũ.
-3. **Chép vào đồng hồ.** Công cụ sao lưu đồng hồ trước, chép, rồi so lại từng byte:
+3. **Trên đồng hồ, chọn ngôn ngữ English**, rồi cắm vào máy tính. Bỏ bước này thì tên các môn tập có thể bị kẹt ở ngôn ngữ cũ.
+4. **Chép vào đồng hồ.** Công cụ sao lưu đồng hồ trước, chép, rồi so lại từng byte:
    ```sh
    python -I tools/cai_firmware.py
    ```
    Các tệp ngôn ngữ khác trên đồng hồ được dời vào bản sao lưu.
-4. Ngắt ổ GARMIN trong Windows, rút cáp và chờ đồng hồ cài. Nếu đồng hồ không tự cài, hãy sạc thêm: pin phải từ 3,6 V.
-5. Chọn **Tiếng Việt** trong menu ngôn ngữ, ngay phía trên English.
+5. Ngắt ổ GARMIN trong Windows, rút cáp và chờ đồng hồ cài. Nếu đồng hồ không tự cài, hãy sạc thêm: pin phải từ 3,6 V.
+6. Chọn **Tiếng Việt** trong menu ngôn ngữ, ngay phía trên English.
 
 Đồng hồ vẫn báo số 5.60. Đó là chủ ý, để Garmin Express không báo lệch phiên bản.
 
 ## Sửa câu dịch
-Đổi chữ thì không phải cài lại firmware, nhưng trên máy tính phải dựng firmware một lần trước (bước 1 ở trên).
+Đổi chữ thì không phải cài lại firmware, nhưng trên máy tính phải dựng firmware một lần trước (bước 1 và 2 ở trên).
 
 1. Sửa cột thứ ba trong [`dich/cau-dich.tsv`](dich/cau-dich.tsv). Cách dùng từ ở [`dich/cach-dich.md`](dich/cach-dich.md).
 2. Dựng tệp, với số bản cao hơn số đang có trên đồng hồ:
@@ -64,5 +65,7 @@ Cách firmware hoạt động và các vị trí đã sửa: [`docs/ky-thuat.md`
 ## Trạng thái
 Firmware v5.8, bản dịch v03.35, ngày 22/12/2026. Đang chạy ổn trên đồng hồ thật. Chưa soi hết từng màn hình, nên có thể còn vài nhãn hơi chật.
 
-## Bản quyền
-Dự án cá nhân, không liên quan tới Garmin. Garmin và Fenix là nhãn hiệu của Garmin. Firmware thuộc bản quyền Garmin và không nằm trong repo này; đừng chia sẻ tệp `GUPDATE.RGN` đã dựng.
+## Giấy phép và bản quyền
+Mã và bản dịch tiếng Việt trong repo này theo giấy phép [MIT](LICENSE): bạn được dùng, sửa và chia sẻ lại, kể cả cho mục đích thương mại, miễn là giữ dòng bản quyền.
+
+Giấy phép này không bao gồm phần của Garmin. Dự án cá nhân, không liên quan tới Garmin. Garmin và Fenix là nhãn hiệu của Garmin. Firmware thuộc bản quyền Garmin và không nằm trong repo này; đừng chia sẻ tệp `GUPDATE.RGN` đã dựng.
