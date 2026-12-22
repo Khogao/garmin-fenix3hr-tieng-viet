@@ -1,0 +1,7 @@
+# Firmware thuộc bản quyền Garmin: tải từ Garmin hoặc dựng trên máy, không đưa vào repo
+*.RGN
+*.rgn
+out/tam/
+# Bản sao lưu đồng hồ: có buổi tập, vị trí GPS và số máy
+_luu-tru/
+__pycache__/
