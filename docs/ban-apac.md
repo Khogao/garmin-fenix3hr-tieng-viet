@@ -13,7 +13,7 @@ Tải [fenix3HR_K26_CHN_regionfileonly__540.rgn](https://download.garmin.com/sof
     python thu_apac.py     # chữ và menu, phải ra TỔNG LỖI 0
     python thu_o_tep.py    # ổ tệp, phải ra TỔNG LỖI 0 (vài phút)
 
-Cài: `python -I tools/cai_firmware.py --apac`. Quay về v5.8: chạy lại không có `--apac`.
+Cài: `python -I tools/cai_firmware.py --apac`. Quay về v5.8: chạy lại không có `--apac`. **Đường quay về này chưa kiểm được, kể cả trong máy giả lập; cài bản APAC có thể không quay lại được.**
 
 ## Những gì đã đổi so với firmware APAC gốc
 - **Font.** Bản gốc lấy chữ từ tệp font châu Á rời (vùng 0xA1, 11 MB). Ở đây 5 font Anh–Việt nằm thẳng trong firmware, thay 5 font chữ Anh cũ và lấp 38 KB trống; 4 font số dùng bản quốc tế. Phép kiểm "thiếu font rời" (0x97d14) luôn trả lời là đủ.
