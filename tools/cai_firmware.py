@@ -1,10 +1,15 @@
 """Sao lưu đồng hồ, chép firmware và bản dịch vào, so lại từng byte. Trước khi cắm phải chọn English trên đồng hồ.
-Chạy: python -I tools/cai_firmware.py [--root THƯ_MỤC_THỬ] [--wait SỐ_GIÂY_CHỜ_ĐỒNG_HỒ]"""
+Chạy: python -I tools/cai_firmware.py [--hoa | --apac] [--root THƯ_MỤC_THỬ] [--wait SỐ_GIÂY_CHỜ_ĐỒNG_HỒ]
+Không có --hoa: bản nhẹ, chỉ Anh và Việt. Có --hoa: bản Anh, Hoa, Việt (cần chạy han_font.py, dung_menu_hoa.py, dung_3_han.py trước).
+Có --apac: bản Anh, Việt trên nền firmware châu Á 5.40 (cần chạy dung_apac.py trước)."""
 import argparse,datetime,hashlib,os,re,shutil,string,sys,time
 P=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-NGUON={'GUPDATE.RGN':os.path.join(P,'out','GUPDATE.RGN'),'vietnam.ln2':os.path.join(P,'out','vietnam.ln2')}
 sys.path.insert(0,os.path.join(P,'tools'))
-a=argparse.ArgumentParser();a.add_argument('--root');a.add_argument('--wait',type=int,default=0);a=a.parse_args()
+a=argparse.ArgumentParser();a.add_argument('--root');a.add_argument('--hoa',action='store_true');a.add_argument('--wait',type=int,default=0);a.add_argument('--apac',action='store_true');a=a.parse_args()
+if a.hoa and a.apac:sys.exit('chỉ chọn một trong hai: --hoa hoặc --apac')
+NGUON={'GUPDATE.RGN':os.path.join(P,'out',*(['han'] if a.hoa else ['apac'] if a.apac else []),'GUPDATE.RGN'),'vietnam.ln2':os.path.join(P,'out',*(['apac'] if a.apac else []),'vietnam.ln2')}
+if a.hoa:NGUON.update({x:os.path.join(P,'out',x) for x in('china.ln2','hanzi.bin')})
+CHU=[x for x in NGUON if x!='GUPDATE.RGN']      # các tệp nằm trong GARMIN/TEXT
 sha=lambda p:hashlib.sha256(open(p,'rb').read()).hexdigest()
 def say(*x):print(time.strftime('%H:%M:%S'),*x,flush=True)
 def stop(m):say('STOP',m);sys.exit(1)
@@ -17,7 +22,8 @@ def find():
 from check_accept import check
 SHA={n:sha(p) for n,p in NGUON.items()};b=open(NGUON['GUPDATE.RGN'],'rb').read()
 if check(NGUON['GUPDATE.RGN'])!='ACCEPT' or sum(b[0x3c:])&255:stop('firmware file is not valid')
-if not open(NGUON['vietnam.ln2'],'rb').read(16).startswith(b'006-D5590-17|v'):stop('language file is not valid')
+if not open(NGUON['vietnam.ln2'],'rb').read(16).startswith(b'006-D5595-06|v' if a.apac else b'006-D5590-17|v'):stop('language file is not valid')
+if a.hoa and (open(NGUON['china.ln2'],'rb').read(16)[:14]!=b'006-D5590-16|v' or open(NGUON['hanzi.bin'],'rb').read(4)!=b'HAN1' or os.path.getsize(NGUON['hanzi.bin'])>0x40000):stop('Chinese files are not valid')
 end=time.time()+a.wait
 def _raise(e):raise e
 def run():
@@ -29,7 +35,10 @@ def run():
     G=os.path.join(root,'GARMIN');T=os.path.join(G,'TEXT')
     if os.path.exists(os.path.join(G,'VITMP.BIN')):os.remove(os.path.join(G,'VITMP.BIN'));say('removed partial file of the last attempt')
     v=re.search(r'<SoftwareVersion>(\d+)',xml).group(1);say('watch found',root,'firmware',v)
-    if v!='560':stop('installed firmware is not 560, a person must look first')
+    # 5.40 chỉ được nhận khi đó là bản APAC của dự án này (nhận ra qua tệp ngôn ngữ), không phải firmware quốc tế cũ
+    try:apac=open(os.path.join(T,'vietnam.ln2'),'rb').read(14)==b'006-D5595-06|v'
+    except OSError:apac=False
+    if v!='560' and not(v=='540' and apac):stop('installed firmware is not 560, a person must look first')
     if shutil.disk_usage(root).free<6_000_000:stop('not enough free space')
     B=os.path.join(P,'_luu-tru','dong-ho-'+datetime.datetime.now().strftime('%Y%m%d-%H%M%S'))
     n=0
@@ -61,12 +70,12 @@ def run():
     if not ten:stop('cannot read activity names')
     if any(not x.isascii() for x in ten):stop('activity names are Vietnamese: choose English on the watch first; nothing was written')
     drop(os.path.join(G,'GUPDATE.RGN'));os.makedirs(T,exist_ok=True)
-    put(NGUON['vietnam.ln2'],os.path.join(T,'vietnam.ln2'));say('vietnam.ln2 ok')
-    for x in os.listdir(T):   # chỉ giữ Tiếng Việt và English (English nằm sẵn trong firmware)
-        if x.lower().endswith('.ln2') and x!='vietnam.ln2':drop(os.path.join(T,x))
+    for x in CHU:put(NGUON[x],os.path.join(T,x));say(x,'ok')
+    for x in os.listdir(T):   # chỉ giữ các thứ tiếng của bản này (English nằm sẵn trong firmware)
+        if (x.lower().endswith('.ln2') or x.lower()=='hanzi.bin') and x.lower() not in CHU:drop(os.path.join(T,x))
     put(NGUON['GUPDATE.RGN'],os.path.join(G,'GUPDATE.RGN'));say('GUPDATE.RGN ok')
     time.sleep(2)
-    for q,h in ((os.path.join(G,'GUPDATE.RGN'),SHA['GUPDATE.RGN']),(os.path.join(T,'vietnam.ln2'),SHA['vietnam.ln2'])):
+    for q,h in [(os.path.join(G,'GUPDATE.RGN'),SHA['GUPDATE.RGN'])]+[(os.path.join(T,x),SHA[x]) for x in CHU]:
         if sha(q)!=h:stop('final check failed: '+q)
     say('DONE all bytes match; TEXT =',os.listdir(T))
 

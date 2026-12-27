@@ -2,6 +2,11 @@
 *.RGN
 *.rgn
 out/tam/
+out/han/
+out/apac/
+# Nét chữ lấy từ font Windows, câu menu tiếng Hoa của Garmin: tự dựng trên máy, không đưa vào repo
+out/hanzi.bin
+out/china.ln2
 # Bản sao lưu đồng hồ: có buổi tập, vị trí GPS và số máy
 _luu-tru/
 __pycache__/
